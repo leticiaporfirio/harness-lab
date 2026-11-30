@@ -1,0 +1,3 @@
+run_id,executado_em,ultimo_mes_dados,hash_dados,ficha_versao,pipeline_versao,contract_version,git_commit,efeito,ic_inf,ic_sup,nivel,n_tratados,n_coortes,status_carta,motivo
+20261129-204427-9cb8ba,2026-11-29T20:47:16,2026-08,b098dfd7f14d80f432a4bd7664f5e680e54cd77e37f41397de72f6e8fe5faf92,agencias_credito_v1,impacto_agencias@1.0.0,1.0.0,baf7834,-3.314101,-5.432642,-1.19556,associacao,40,14,atencao,execucao_manual
+20261129-214103-88fe5f,2026-11-30T07:48:22,2026-08,b098dfd7f14d80f432a4bd7664f5e680e54cd77e37f41397de72f6e8fe5faf92,agencias_credito_v2,impacto_agencias@2.0.0,2.0.0,220b7e8,-0.245745,-0.636639,0.14515,inconclusivo,32,9,atencao,execucao_manual

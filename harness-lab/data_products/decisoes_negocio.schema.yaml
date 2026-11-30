@@ -1,0 +1,30 @@
+# Schema do registro de decisões de negócio (docs/decisoes_negocio.yaml).
+nome: decisoes_negocio
+versao: "1.0.0"
+raiz: decisoes            # lista de decisões
+campos:
+  id:            {tipo: string, obrigatorio: true, padrao: "^DEC-[0-9]{3}$"}
+  decisao:       {tipo: string, obrigatorio: true}
+  persona:       {tipo: string, obrigatorio: true, valores: [ilustrativa, real]}
+  tomada_em:     {tipo: date, obrigatorio: true, nulo: true}
+  dono:          {tipo: string, obrigatorio: true}
+  estudo_base:
+    tipo: objeto
+    obrigatorio: true
+    campos:
+      ficha:     {tipo: string, obrigatorio: true}
+      baseline:  {tipo: string, obrigatorio: true}
+  premissa:
+    tipo: objeto
+    obrigatorio: true
+    campos:
+      metrica:         {tipo: string, obrigatorio: true}
+      efeito_esperado: {tipo: string, obrigatorio: true}
+      direcao:         {tipo: string, obrigatorio: false, valores: [negativa, positiva]}
+      limiar_minimo:   {tipo: number, obrigatorio: true, nulo: true}
+  dado_da_acao:  {tipo: bool, obrigatorio: true}
+  revisar_em:    {tipo: date, obrigatorio: true, nulo: true}
+regras:
+  - "id único"
+  - "limiar_minimo nulo → A5 nunca dá vermelho (amarelo: limiar não definido pelo negócio)"
+  - "dado_da_acao: false → o lift da decisão aparece como 'sem dado da ação'"

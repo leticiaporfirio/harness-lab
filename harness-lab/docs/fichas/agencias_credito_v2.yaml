@@ -1,0 +1,131 @@
+# Ficha da pergunta causal — versão 2, congelada.
+# Criada a partir dos problemas registrados em runs/RELATORIO_EXECUCAO.md (execução 20261129-204427-9cb8ba).
+# A ficha v1 não foi alterada; o histórico da v1 permanece e a carta de controle da v2 começa do zero.
+ficha_versao: agencias_credito_v2
+substitui: agencias_credito_v1
+status: congelada
+congelada_em: "2026-11-29"
+aprovada_por_humano: false
+pergunta: "O fechamento de agências reduz o crédito no município?"
+triagem: {fonte: evals/triage_respostas.yaml, id: 5, caminho: estudo_causal, agente_lider: investigador}
+
+dados:
+  fonte: "ESTBAN por agência (BCB)"
+  uf: PE
+  inicio: "2019-01"
+  fim: ultimo
+
+decisoes:
+  decisao_que_muda:
+    valor: "Priorizar oferta de crédito digital em municípios que perdem agência (persona ilustrativa)"
+    revisar: true
+  unidade:
+    valor: CODMUN_IBGE
+    descricao: "Município"
+    revisar: true
+  populacao_elegivel:
+    valor: "Municípios com pelo menos 1 agência em jan/2019 e que nunca ficam sem agência no período"
+    mes_referencia: "2019-01"
+    min_agencias: 1
+    excluir_sem_agencia: true
+    motivo: "Na v1, 8 dos 40 tratados ficaram sem agência e o zero por construção dominou o efeito (RELATORIO_EXECUCAO §5 e §8). Os municípios que ficam sem agência saem da análise principal (tratados e comparação); o caso T1 vira estudo separado."
+    revisar: true
+  tratamento:
+    valor: "Perder pelo menos 1 agência e continuar com pelo menos 1 (T2), primeiro fechamento a partir de jan/2021"
+    tipo: T2
+    inicio_tratamentos: "2021-01"
+    motivo: "Isola o efeito econômico do zero por construção"
+    revisar: true
+  coortes:
+    valor: "Trimestrais: o mês do primeiro fechamento é agrupado no trimestre; painel município-trimestre"
+    frequencia: trimestral
+    motivo: "Na v1 havia 14 coortes mensais para 40 tratados; mais municípios por coorte dão mais poder"
+    revisar: true
+  tempo_zero:
+    valor: "Trimestre do primeiro mês sem a agência"
+    revisar: true
+  comparacao:
+    valor: not_yet_treated
+    descricao: "Ainda não tratados (inclui nunca tratados)"
+    revisar: true
+  resultado_principal:
+    valor: y_log_credito
+    descricao: "log(1 + crédito médio do trimestre, verbete 160)"
+    coluna_origem: credito
+    revisar: true
+  resultados_secundarios:
+    valor: [y_log_dep_vista, y_log_poupanca]
+    descricao: "log(1 + média trimestral de depósitos à vista, verbetes 401 a 419); log(1 + poupança, verbete 420)"
+    colunas_origem: {y_log_dep_vista: dep_vista, y_log_poupanca: poupanca}
+    revisar: true
+  janela:
+    valor: "24 meses (8 trimestres) antes e até 24 meses depois"
+    meses_antes: 24
+    meses_depois: 24
+    revisar: true
+  periodo_pre_minimo:
+    valor: 12
+    unidade: meses
+    revisar: true
+  estimando:
+    valor: "ATT por coorte e tempo relativo, agregado (Callaway & Sant'Anna duplamente robusto, condicionado em x_*)"
+    agregacao: "média dos efeitos por tempo relativo de 0 a meses_depois"
+    est_method: dr
+    covariaveis_na_estimacao: [x_log_credito_pre, x_tend_credito_pre, x_n_instituicoes_pre]
+    motivo_covariaveis: "Com as 6 covariáveis o DR é numericamente instável nesta base (erro-padrão de 2e10 em um coeficiente pré, estatística do teste degenerada): separação no propensity score com coortes de 1 a 3 municípios. Com porte, tendência de crédito e número de instituições o DR é estável. O PSM usa as 6."
+    motivo: "Os grupos diferiam muito antes do tratamento (descritiva da v1: 3,685 em log do crédito em 2019–2020); tendências paralelas condicionais às covariáveis"
+    revisar: true
+  teste_pre_tendencias:
+    valor: "Wald conjunto dos coeficientes pré, com p-valor calibrado por placebo (datas sorteadas entre não tratados, mesmo número de municípios por coorte)"
+    tipo: calibrado
+    n_placebos: 200
+    seed: 20261129
+    motivo: "No placebo da v1 o Wald assintótico rejeitou em 8/20 sementes (esperado ~1/20)"
+    revisar: true
+  criterio_de_parada:
+    valor: "Pré-tendências conjuntamente diferentes de zero pelo teste calibrado (p < 0,05): nível associacao"
+    alpha: 0.05
+    revisar: true
+  validacao_semissintetica:
+    valor: "20 sementes; passa com pelo menos 80% (A e B), também para o PSM"
+    sementes: 20
+    taxa_minima: 0.8
+    motivo: "Na v1 a validação passou em só 8/20 sementes; o aprovado da semente fixa não era robusto"
+    revisar: true
+  comparabilidade:
+    valor: "Propensity score em dois papéis: dentro do estimador (DR) e PSM por coorte com pareamento empilhado"
+    psm: {k: 2, caliper_dp_logit: 0.2, com_reposicao: true}
+    gate_balanceamento: {smd_max: 0.1, razao_var_min: 0.5, razao_var_max: 2.0, descarte_max: 0.2, ess_min_razao: 1.5}
+    revisar: true
+  reaberturas:
+    valor: "Usar só o primeiro fechamento"
+    revisar: true
+  zero_por_construcao:
+    valor: "Municípios que ficam sem agência saem da análise principal; zeros restantes (agência sem carteira) são mantidos"
+    regra: excluir_municipios_sem_agencia
+    revisar: true
+  covariaveis_sem_resultado_defasado:
+    valor: "Não usar o resultado defasado mês a mês como covariável; a tendência de 12 meses resume a trajetória"
+    motivo: "Parear em trajetórias do próprio resultado pode fabricar queda pós-tratamento por regressão à média"
+    revisar: true
+
+covariaveis:
+  tipo: moveis_12m           # valor do período t usa só os 12 meses que terminam em t; a estimação usa o período base (antes da coorte)
+  periodo: {inicio: "2019-01", fim: "2020-12"}
+  lista:
+    x_log_credito_pre: "média de log(1 + crédito) nos 12 meses antes"
+    x_tend_credito_pre: "inclinação de log(1 + crédito) nos 12 meses antes"
+    x_log_dep_vista_pre: "média de log(1 + depósitos à vista) nos 12 meses antes"
+    x_n_agencias_pre: "número de agências no mês anterior à coorte"
+    x_n_instituicoes_pre: "número de instituições no mês anterior à coorte"
+    x_razao_cred_dep_pre: "crédito / (depósitos à vista + poupança + prazo), média dos 12 meses antes"
+
+robustez:
+  janela_curta_meses: 12
+  excluir_capitais: true
+
+suficiencia:
+  min_tratados: 10
+  min_coortes: 2
+
+contract_version: "2.0.0"

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orquestrador de estudos — harness-lab</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1c2330; --muted: #5d6778; --line: #e3e6eb;
+    --ok: #1f8a4c; --ok-bg: #e5f4ea; --aviso: #a86500; --aviso-bg: #fdf1dc;
+    --parar: #b4441b; --parar-bg: #fbe7de; --erro: #b3261e; --erro-bg: #fae3e1;
+    --stub: #4a5d80; --stub-bg: #e8edf6; --na: #8a93a3; --na-bg: #eef0f3;
+    --run: #2f5bd3; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1a1f27; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2a313c;
+      --ok: #5cc98a; --ok-bg: #173323; --aviso: #f0b14a; --aviso-bg: #3a2c12;
+      --parar: #f08a5d; --parar-bg: #3b2015; --erro: #f2756c; --erro-bg: #3d1a18;
+      --stub: #9db2db; --stub-bg: #1e2a40; --na: #7c8595; --na-bg: #232933; --run: #7f9ef5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 28px 60px; }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .btn:hover { border-color: var(--run); }
+  .btn.primary { background: var(--run); border-color: var(--run); color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); margin-bottom: 16px; }
+  .drop.over { border-color: var(--run); color: var(--run); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 18px; }
+  .kv .k { color: var(--muted); font-size: 12px; }
+  .kv .v { font-weight: 500; word-break: break-word; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .s-ok, .s-concluido { color: var(--ok); background: var(--ok-bg); }
+  .s-aviso, .s-aguardando_revisao { color: var(--aviso); background: var(--aviso-bg); }
+  .s-parar, .s-interrompido { color: var(--parar); background: var(--parar-bg); }
+  .s-erro { color: var(--erro); background: var(--erro-bg); }
+  .s-stub { color: var(--stub); background: var(--stub-bg); }
+  .s-na, .s-executando { color: var(--na); background: var(--na-bg); }
+  .tipo { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  .pipeline { display: flex; gap: 4px; margin: 14px 0 4px; }
+  .pipeline div { flex: 1; height: 8px; border-radius: 3px; }
+  .p-ok { background: var(--ok); } .p-aviso { background: var(--aviso); } .p-parar { background: var(--parar); }
+  .p-erro { background: var(--erro); } .p-stub { background: var(--stub); opacity: .55; } .p-na { background: var(--na-bg); border: 1px solid var(--line); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .step { border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line)); border-radius: 10px; margin-bottom: 8px; background: var(--card); }
+  .step summary { list-style: none; cursor: pointer; padding: 11px 14px; display: grid; grid-template-columns: 28px 1fr auto auto; gap: 12px; align-items: center; }
+  .step summary::-webkit-details-marker { display: none; }
+  .step .ord { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .step .nome { font-weight: 600; }
+  .step .comp { color: var(--muted); font-size: 12px; }
+  .step .dur { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 60px; text-align: right; }
+  .step .body { padding: 0 14px 14px 54px; }
+  .step .resumo { margin: 0 0 10px; }
+  .sec { margin-top: 10px; }
+  .sec .t { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  table.kvt { border-collapse: collapse; font-size: 13px; }
+  table.kvt td { padding: 2px 14px 2px 0; vertical-align: top; }
+  table.kvt td:first-child { color: var(--muted); }
+  .dec { display: flex; gap: 8px; align-items: baseline; margin: 4px 0; }
+  .dtag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+  .d-fato { background: var(--ok-bg); color: var(--ok); }
+  .d-hipotese { background: var(--stub-bg); color: var(--stub); }
+  .d-recomendacao { background: var(--aviso-bg); color: var(--aviso); }
+  .d-pendente { background: var(--parar-bg); color: var(--parar); }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; font-size: 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; font-size: 12px; background: var(--card); color: var(--ink); }
+  .tab.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  table.log { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.log th { text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+  table.log td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  .runs select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); max-width: 360px; }
+  .pend { padding-left: 18px; margin: 0; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Orquestrador de estudos</h1>
+    <div class="sub">harness-lab · painel de execução a partir de runs/&lt;run_id&gt;/log.jsonl</div>
+  </div>
+  <div class="row">
+    <span class="runs" id="runsBox"></span>
+    <label class="btn primary">Abrir log (.jsonl)
+      <input type="file" id="file" accept=".jsonl,.json,.txt" multiple hidden>
+    </label>
+  </div>
+</header>
+<main>
+  <div class="drop" id="drop">Arraste aqui um ou mais arquivos <span class="mono">log.jsonl</span> da pasta <span class="mono">runs/</span>. Exemplos de demonstração já estão carregados.</div>
+  <div id="app"></div>
+</main>
+
+<script>
+const DEMO_LOGS = ["{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"run_inicio\", \"workflow\": \"impacto_fechamento_agencias\", \"caso\": \"agencias\", \"pergunta\": \"O fechamento de agências reduz crédito e depósitos no município?\", \"finalidade\": \"teste do orquestrador\", \"modo\": \"demo-parar\", \"usuario\": \"root\", \"git_commit\": null, \"python\": \"3.13.18\", \"etapas\": [{\"id\": \"receber_pergunta\", \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\"}, {\"id\": \"definir_estimando\", \"nome\": \"Definir estimando\", \"tipo\": \"skill\"}, {\"id\": \"baixar_dados\", \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\"}, {\"id\": \"qualidade_dados\", \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\"}, {\"id\": \"construir_dp\", \"nome\": \"Construir Data Product\", \"tipo\": \"tool\"}, {\"id\": \"definir_tratamento\", \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\"}, {\"id\": \"descritiva\", \"nome\": \"Análise descritiva\", \"tipo\": \"tool\"}, {\"id\": \"pre_tendencias\", \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\"}, {\"id\": \"estimacao\", \"nome\": \"Estimar efeito (DiD escalonado)\", \"tipo\": \"skill\"}, {\"id\": \"robustez\", \"nome\": \"Robustez e placebos\", \"tipo\": \"skill\"}, {\"id\": \"relatorio\", \"nome\": \"Gerar relatório\", \"tipo\": \"tool\"}, {\"id\": \"revisao_humana\", \"nome\": \"Revisão humana\", \"tipo\": \"humano\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"receber_pergunta\", \"ordem\": 1, \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\", \"componente\": \"agente_investigador\", \"versao\": \"0.1\", \"entradas\": []}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"receber_pergunta\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Pergunta recebida e associada ao workflow de impacto causal.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Pergunta classificada como avaliação de impacto de evento escalonado.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_estimando\", \"ordem\": 2, \"nome\": \"Definir estimando\", \"tipo\": \"skill\", \"componente\": \"causal_identification\", \"versao\": \"0.1\", \"entradas\": [\"docs/caso_agencias.md\", \"docs/decisoes.md\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_estimando\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Estimando: ATT por coorte e tempo relativo.\", \"saidas\": {\"estimando\": \"ATT(g,t)\", \"unidade\": \"município-mês\"}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"pendente\", \"texto\": \"Tratamento T1 (perde a última agência) vs T2 (perde ao menos uma).\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"baixar_dados\", \"ordem\": 3, \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\", \"componente\": \"download_estban\", \"versao\": \"0.0\", \"entradas\": [\"fonte: BCB/ESTBAN\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"baixar_dados\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] 24 arquivos mensais baixados.\", \"saidas\": {}, \"metricas\": {\"arquivos\": 24, \"linhas_total\": 412000}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"qualidade_dados\", \"ordem\": 4, \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\", \"componente\": \"data_quality_assessment\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"qualidade_dados\", \"status\": \"aviso\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Meses com não-reporte detectados e marcados.\", \"saidas\": {}, \"metricas\": {\"instituicoes_com_nao_reporte\": 2, \"meses_afetados\": 3, \"duplicidades\": 0}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Não-reportes marcados com flag; não serão tratados como fechamento.\"}, {\"tipo\": \"recomendacao\", \"texto\": \"Imputar lacunas internas por interpolação e comparar com exclusão.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"construir_dp\", \"ordem\": 5, \"nome\": \"Construir Data Product\", \"tipo\": \"tool\", \"componente\": \"build_municipio_mes\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"construir_dp\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] dp_estban_municipio_mes construído.\", \"saidas\": {\"data_product\": \"dp_estban_municipio_mes\", \"versao_dados\": \"demo-0001\"}, \"metricas\": {\"municipios\": 645, \"meses\": 24}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_tratamento\", \"ordem\": 6, \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\", \"componente\": \"treatment_definition\", \"versao\": \"0.0\", \"entradas\": [\"dp_estban_municipio_mes\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_tratamento\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Fechamentos identificados e coortes formadas.\", \"saidas\": {}, \"metricas\": {\"municipios_tratados\": 58, \"coortes\": 11, \"reaberturas_excluidas\": 4}, \"decisoes\": [{\"tipo\": \"hipotese\", \"texto\": \"Desaparecimento da agência do arquivo equivale a fechamento físico.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"descritiva\", \"ordem\": 7, \"nome\": \"Análise descritiva\", \"tipo\": \"tool\", \"componente\": \"generate_descriptive\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"descritiva\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Tratados têm crédito médio pré-evento menor que controles.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Diferença de nível pré-tratamento entre grupos.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_inicio\", \"etapa\": \"pre_tendencias\", \"ordem\": 8, \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\", \"componente\": \"event_study\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"etapa_fim\", \"etapa\": \"pre_tendencias\", \"status\": \"parar\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Pré-tendências divergentes: identificação não sustentada.\", \"saidas\": {}, \"metricas\": {\"coef_pre_significativos\": 3, \"janela_pre\": \"t-6..t-1\", \"p_teste_conjunto\": 0.004}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Coeficientes pré-tratamento conjuntamente diferentes de zero.\"}, {\"tipo\": \"recomendacao\", \"texto\": \"Condicionar em tendência prévia de crédito ou restringir controles a municípios similares.\"}, {\"tipo\": \"pendente\", \"texto\": \"Escolher nova especificação antes de estimar o efeito.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.152+00:00\", \"run_id\": \"20261129-184752-e16eb6\", \"evento\": \"run_fim\", \"status\": \"interrompido\", \"duracao_ms\": 1}\n", "{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"run_inicio\", \"workflow\": \"impacto_fechamento_agencias\", \"caso\": \"agencias\", \"pergunta\": \"O fechamento de agências reduz crédito e depósitos no município?\", \"finalidade\": \"teste do orquestrador\", \"modo\": \"demo-ok\", \"usuario\": \"root\", \"git_commit\": null, \"python\": \"3.13.18\", \"etapas\": [{\"id\": \"receber_pergunta\", \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\"}, {\"id\": \"definir_estimando\", \"nome\": \"Definir estimando\", \"tipo\": \"skill\"}, {\"id\": \"baixar_dados\", \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\"}, {\"id\": \"qualidade_dados\", \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\"}, {\"id\": \"construir_dp\", \"nome\": \"Construir Data Product\", \"tipo\": \"tool\"}, {\"id\": \"definir_tratamento\", \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\"}, {\"id\": \"descritiva\", \"nome\": \"Análise descritiva\", \"tipo\": \"tool\"}, {\"id\": \"pre_tendencias\", \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\"}, {\"id\": \"estimacao\", \"nome\": \"Estimar efeito (DiD escalonado)\", \"tipo\": \"skill\"}, {\"id\": \"robustez\", \"nome\": \"Robustez e placebos\", \"tipo\": \"skill\"}, {\"id\": \"relatorio\", \"nome\": \"Gerar relatório\", \"tipo\": \"tool\"}, {\"id\": \"revisao_humana\", \"nome\": \"Revisão humana\", \"tipo\": \"humano\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"receber_pergunta\", \"ordem\": 1, \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\", \"componente\": \"agente_investigador\", \"versao\": \"0.1\", \"entradas\": []}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"receber_pergunta\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Pergunta recebida e associada ao workflow de impacto causal.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Pergunta classificada como avaliação de impacto de evento escalonado.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_estimando\", \"ordem\": 2, \"nome\": \"Definir estimando\", \"tipo\": \"skill\", \"componente\": \"causal_identification\", \"versao\": \"0.1\", \"entradas\": [\"docs/caso_agencias.md\", \"docs/decisoes.md\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_estimando\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Estimando: ATT por coorte e tempo relativo.\", \"saidas\": {\"estimando\": \"ATT(g,t)\", \"unidade\": \"município-mês\"}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"pendente\", \"texto\": \"Tratamento T1 (perde a última agência) vs T2 (perde ao menos uma).\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"baixar_dados\", \"ordem\": 3, \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\", \"componente\": \"download_estban\", \"versao\": \"0.0\", \"entradas\": [\"fonte: BCB/ESTBAN\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"baixar_dados\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] 24 arquivos mensais baixados.\", \"saidas\": {}, \"metricas\": {\"arquivos\": 24, \"linhas_total\": 412000}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"qualidade_dados\", \"ordem\": 4, \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\", \"componente\": \"data_quality_assessment\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"qualidade_dados\", \"status\": \"aviso\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Meses com não-reporte detectados e marcados.\", \"saidas\": {}, \"metricas\": {\"instituicoes_com_nao_reporte\": 2, \"meses_afetados\": 3, \"duplicidades\": 0}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Não-reportes marcados com flag; não serão tratados como fechamento.\"}, {\"tipo\": \"recomendacao\", \"texto\": \"Imputar lacunas internas por interpolação e comparar com exclusão.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"construir_dp\", \"ordem\": 5, \"nome\": \"Construir Data Product\", \"tipo\": \"tool\", \"componente\": \"build_municipio_mes\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"construir_dp\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] dp_estban_municipio_mes construído.\", \"saidas\": {\"data_product\": \"dp_estban_municipio_mes\", \"versao_dados\": \"demo-0001\"}, \"metricas\": {\"municipios\": 645, \"meses\": 24}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_tratamento\", \"ordem\": 6, \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\", \"componente\": \"treatment_definition\", \"versao\": \"0.0\", \"entradas\": [\"dp_estban_municipio_mes\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_tratamento\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Fechamentos identificados e coortes formadas.\", \"saidas\": {}, \"metricas\": {\"municipios_tratados\": 58, \"coortes\": 11, \"reaberturas_excluidas\": 4}, \"decisoes\": [{\"tipo\": \"hipotese\", \"texto\": \"Desaparecimento da agência do arquivo equivale a fechamento físico.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"descritiva\", \"ordem\": 7, \"nome\": \"Análise descritiva\", \"tipo\": \"tool\", \"componente\": \"generate_descriptive\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"descritiva\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Tratados têm crédito médio pré-evento menor que controles.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Diferença de nível pré-tratamento entre grupos.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"pre_tendencias\", \"ordem\": 8, \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\", \"componente\": \"event_study\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"pre_tendencias\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Sem evidência de pré-tendências divergentes.\", \"saidas\": {}, \"metricas\": {\"coef_pre_significativos\": 0, \"p_teste_conjunto\": 0.41}, \"decisoes\": [{\"tipo\": \"fato\", \"texto\": \"Teste não rejeita pré-tendências nulas (não prova tendências paralelas).\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"estimacao\", \"ordem\": 9, \"nome\": \"Estimar efeito (DiD escalonado)\", \"tipo\": \"skill\", \"componente\": \"staggered_did\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"estimacao\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] ATT agregado negativo sobre crédito.\", \"saidas\": {}, \"metricas\": {\"att_log_credito\": -0.071, \"ic95_inf\": -0.118, \"ic95_sup\": -0.024}, \"decisoes\": [{\"tipo\": \"hipotese\", \"texto\": \"Parte do efeito pode ser realocação contábil para agência de outro município.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"robustez\", \"ordem\": 10, \"nome\": \"Robustez e placebos\", \"tipo\": \"skill\", \"componente\": \"sensitivity_analysis\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\", \"estimativas\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"robustez\", \"status\": \"aviso\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Efeito estável, exceto ao excluir capitais.\", \"saidas\": {}, \"metricas\": {\"especificacoes\": 6, \"estaveis\": 5}, \"decisoes\": [{\"tipo\": \"recomendacao\", \"texto\": \"Investigar realocação contábil antes de interpretar como efeito econômico.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"relatorio\", \"ordem\": 11, \"nome\": \"Gerar relatório\", \"tipo\": \"tool\", \"componente\": \"generate_report\", \"versao\": \"0.0\", \"entradas\": [\"estimativas\", \"diagnosticos\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"relatorio\", \"status\": \"ok\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Relatório gerado.\", \"saidas\": {\"arquivo\": \"runs/<run_id>/relatorio.md\"}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_inicio\", \"etapa\": \"revisao_humana\", \"ordem\": 12, \"nome\": \"Revisão humana\", \"tipo\": \"humano\", \"componente\": \"analytical_review\", \"versao\": \"0.1\", \"entradas\": [\"relatorio\"]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"etapa_fim\", \"etapa\": \"revisao_humana\", \"status\": \"aviso\", \"duracao_ms\": 0, \"resumo\": \"[DEMO] Aguardando aprovação humana.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": [{\"tipo\": \"pendente\", \"texto\": \"Aprovação metodológica do resultado.\"}]}\n{\"ts\": \"2026-11-29T21:47:52.217+00:00\", \"run_id\": \"20261129-184752-fec925\", \"evento\": \"run_fim\", \"status\": \"aguardando_revisao\", \"duracao_ms\": 0}\n", "{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"run_inicio\", \"workflow\": \"impacto_fechamento_agencias\", \"caso\": \"agencias\", \"pergunta\": \"O fechamento de agências reduz crédito e depósitos no município?\", \"finalidade\": \"teste do orquestrador\", \"modo\": \"stub\", \"usuario\": \"root\", \"git_commit\": null, \"python\": \"3.13.18\", \"etapas\": [{\"id\": \"receber_pergunta\", \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\"}, {\"id\": \"definir_estimando\", \"nome\": \"Definir estimando\", \"tipo\": \"skill\"}, {\"id\": \"baixar_dados\", \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\"}, {\"id\": \"qualidade_dados\", \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\"}, {\"id\": \"construir_dp\", \"nome\": \"Construir Data Product\", \"tipo\": \"tool\"}, {\"id\": \"definir_tratamento\", \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\"}, {\"id\": \"descritiva\", \"nome\": \"Análise descritiva\", \"tipo\": \"tool\"}, {\"id\": \"pre_tendencias\", \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\"}, {\"id\": \"estimacao\", \"nome\": \"Estimar efeito (DiD escalonado)\", \"tipo\": \"skill\"}, {\"id\": \"robustez\", \"nome\": \"Robustez e placebos\", \"tipo\": \"skill\"}, {\"id\": \"relatorio\", \"nome\": \"Gerar relatório\", \"tipo\": \"tool\"}, {\"id\": \"revisao_humana\", \"nome\": \"Revisão humana\", \"tipo\": \"humano\"}]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"receber_pergunta\", \"ordem\": 1, \"nome\": \"Receber a pergunta\", \"tipo\": \"agente\", \"componente\": \"agente_investigador\", \"versao\": \"0.1\", \"entradas\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"receber_pergunta\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'receber_pergunta' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_estimando\", \"ordem\": 2, \"nome\": \"Definir estimando\", \"tipo\": \"skill\", \"componente\": \"causal_identification\", \"versao\": \"0.1\", \"entradas\": [\"docs/caso_agencias.md\", \"docs/decisoes.md\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_estimando\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'definir_estimando' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"baixar_dados\", \"ordem\": 3, \"nome\": \"Baixar ESTBAN\", \"tipo\": \"tool\", \"componente\": \"download_estban\", \"versao\": \"0.0\", \"entradas\": [\"fonte: BCB/ESTBAN\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"baixar_dados\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'baixar_dados' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"qualidade_dados\", \"ordem\": 4, \"nome\": \"Avaliar qualidade dos dados\", \"tipo\": \"gate\", \"componente\": \"data_quality_assessment\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"qualidade_dados\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'qualidade_dados' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"construir_dp\", \"ordem\": 5, \"nome\": \"Construir Data Product\", \"tipo\": \"tool\", \"componente\": \"build_municipio_mes\", \"versao\": \"0.0\", \"entradas\": [\"data/raw/estban\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"construir_dp\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'construir_dp' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"definir_tratamento\", \"ordem\": 6, \"nome\": \"Definir tratamento e coortes\", \"tipo\": \"gate\", \"componente\": \"treatment_definition\", \"versao\": \"0.0\", \"entradas\": [\"dp_estban_municipio_mes\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"definir_tratamento\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'definir_tratamento' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"descritiva\", \"ordem\": 7, \"nome\": \"Análise descritiva\", \"tipo\": \"tool\", \"componente\": \"generate_descriptive\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"descritiva\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'descritiva' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"pre_tendencias\", \"ordem\": 8, \"nome\": \"Avaliar pré-tendências\", \"tipo\": \"gate\", \"componente\": \"event_study\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"pre_tendencias\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'pre_tendencias' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"estimacao\", \"ordem\": 9, \"nome\": \"Estimar efeito (DiD escalonado)\", \"tipo\": \"skill\", \"componente\": \"staggered_did\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\"]}\n{\"ts\": \"2026-11-29T21:47:52.278+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"estimacao\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'estimacao' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"robustez\", \"ordem\": 10, \"nome\": \"Robustez e placebos\", \"tipo\": \"skill\", \"componente\": \"sensitivity_analysis\", \"versao\": \"0.0\", \"entradas\": [\"painel_analitico\", \"estimativas\"]}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"robustez\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'robustez' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"relatorio\", \"ordem\": 11, \"nome\": \"Gerar relatório\", \"tipo\": \"tool\", \"componente\": \"generate_report\", \"versao\": \"0.0\", \"entradas\": [\"estimativas\", \"diagnosticos\"]}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"relatorio\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'relatorio' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_inicio\", \"etapa\": \"revisao_humana\", \"ordem\": 12, \"nome\": \"Revisão humana\", \"tipo\": \"humano\", \"componente\": \"analytical_review\", \"versao\": \"0.1\", \"entradas\": [\"relatorio\"]}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"etapa_fim\", \"etapa\": \"revisao_humana\", \"status\": \"stub\", \"duracao_ms\": 0, \"resumo\": \"Componente da etapa 'revisao_humana' ainda não implementado.\", \"saidas\": {}, \"metricas\": {}, \"decisoes\": []}\n{\"ts\": \"2026-11-29T21:47:52.279+00:00\", \"run_id\": \"20261129-184752-57ea2a\", \"evento\": \"run_fim\", \"status\": \"aguardando_revisao\", \"duracao_ms\": 0}\n"];
+
+const STATUS_LABEL = { ok: "ok", aviso: "aviso", parar: "parado por critério", erro: "erro", stub: "não implementado", na: "não executada",
+  concluido: "concluído", aguardando_revisao: "aguardando revisão humana", interrompido: "interrompido", executando: "em execução / incompleto" };
+const TIPO_LABEL = { fato: "fato", hipotese: "hipótese", recomendacao: "recomendação", pendente: "pendente" };
+
+let runs = [];      // [{id, label, eventos}]
+let atual = 0;
+let filtro = "todos";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDur = ms => ms == null ? "" : ms < 1000 ? `${ms} ms` : ms < 60000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.floor(ms / 60000)} min ${Math.round((ms % 60000) / 1000)} s`;
+const fmtTs = ts => { if (!ts) return "—"; const d = new Date(ts); return isNaN(d) ? ts : d.toLocaleString("pt-BR"); };
+const fmtVal = v => typeof v === "number" ? v.toLocaleString("pt-BR") : (typeof v === "object" ? JSON.stringify(v) : String(v));
+
+function parseJsonl(texto) {
+  const eventos = [], erros = [];
+  texto.split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim()) return;
+    try { eventos.push(JSON.parse(l)); } catch { erros.push(i + 1); }
+  });
+  return { eventos, erros };
+}
+
+function adicionarRun(texto, origem) {
+  const { eventos, erros } = parseJsonl(texto);
+  if (!eventos.length) { alert(`${origem}: nenhum evento válido encontrado.`); return; }
+  const ini = eventos.find(e => e.evento === "run_inicio") || {};
+  const id = ini.run_id || eventos[0].run_id || origem;
+  const label = `${id} · ${ini.caso || "?"}${ini.modo ? " · " + ini.modo : ""}`;
+  const existente = runs.findIndex(r => r.id === id);
+  const run = { id, label, eventos, erros, origem };
+  if (existente >= 0) runs[existente] = run; else runs.push(run);
+  atual = existente >= 0 ? existente : runs.length - 1;
+}
+
+function montarModelo(eventos) {
+  const ini = eventos.find(e => e.evento === "run_inicio") || {};
+  const fim = eventos.find(e => e.evento === "run_fim");
+  const planejadas = (ini.etapas || []).map(e => typeof e === "string" ? { id: e, nome: e } : e);
+  const porId = new Map();
+  planejadas.forEach((p, i) => porId.set(p.id, { ...p, ordem: i + 1, status: "na" }));
+  for (const e of eventos) {
+    if (!e.etapa) continue;
+    const s = porId.get(e.etapa) || { id: e.etapa, ordem: porId.size + 1, status: "na" };
+    if (e.evento === "etapa_inicio") Object.assign(s, { nome: e.nome ?? s.nome, tipo: e.tipo ?? s.tipo, componente: e.componente, versao: e.versao, entradas: e.entradas, inicio: e.ts, status: "executando" });
+    if (e.evento === "etapa_fim") Object.assign(s, { status: e.status, duracao_ms: e.duracao_ms, resumo: e.resumo, saidas: e.saidas, metricas: e.metricas, decisoes: e.decisoes || [], traceback: e.traceback, fim: e.ts });
+    porId.set(e.etapa, s);
+  }
+  const etapas = [...porId.values()].sort((a, b) => a.ordem - b.ordem);
+  const statusRun = fim ? fim.status : "executando";
+  return { ini, fim, etapas, statusRun };
+}
+
+function kvTable(obj) {
+  const ent = Object.entries(obj || {});
+  if (!ent.length) return "";
+  return `<table class="kvt">${ent.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(fmtVal(v))}</td></tr>`).join("")}</table>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  const box = document.getElementById("runsBox");
+  box.innerHTML = runs.length > 1
+    ? `<select id="sel">${runs.map((r, i) => `<option value="${i}" ${i === atual ? "selected" : ""}>${esc(r.label)}</option>`).join("")}</select>` : "";
+  const sel = document.getElementById("sel");
+  if (sel) sel.onchange = ev => { atual = +ev.target.value; render(); };
+
+  if (!runs.length) { app.innerHTML = `<p class="empty">Nenhum log carregado.</p>`; return; }
+  const run = runs[atual];
+  const { ini, fim, etapas, statusRun } = montarModelo(run.eventos);
+
+  const cont = s => etapas.filter(e => e.status === s).length;
+  const decisoes = etapas.flatMap(e => (e.decisoes || []).map(d => ({ ...d, etapa: e.nome || e.id })));
+  const pendentes = decisoes.filter(d => d.tipo === "pendente");
+  const parada = etapas.find(e => e.status === "parar" || e.status === "erro");
+
+  app.innerHTML = `
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="sub" style="color:var(--muted);font-size:12px">${esc(ini.workflow || "workflow")}</div>
+        <div style="font-size:16px;font-weight:600">${esc(ini.pergunta || "(sem pergunta registrada)")}</div>
+      </div>
+      <span class="badge s-${esc(statusRun)}">${esc(STATUS_LABEL[statusRun] || statusRun)}</span>
+    </div>
+    <div class="pipeline">${etapas.map(e => `<div class="p-${e.status === "executando" ? "na" : esc(e.status)}" title="${esc((e.nome || e.id) + " — " + (STATUS_LABEL[e.status] || e.status))}"></div>`).join("")}</div>
+    <div class="legend">
+      <span style="--c:var(--ok)">ok ${cont("ok")}</span>
+      <span style="--c:var(--aviso)">aviso ${cont("aviso")}</span>
+      <span style="--c:var(--parar)">parado ${cont("parar")}</span>
+      <span style="--c:var(--erro)">erro ${cont("erro")}</span>
+      <span style="--c:var(--stub)">não implementado ${cont("stub")}</span>
+      <span style="--c:var(--na-bg)">não executada ${cont("na") + cont("executando")}</span>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      ${[["Run", ini.run_id || run.id], ["Caso", ini.caso], ["Modo", ini.modo], ["Finalidade", ini.finalidade],
+         ["Usuário", ini.usuario], ["Commit Git", ini.git_commit || "sem commit"], ["Python", ini.python],
+         ["Início", fmtTs(ini.ts)], ["Fim", fmtTs(fim?.ts)], ["Duração", fmtDur(fim?.duracao_ms)]]
+        .map(([k, v]) => `<div class="kv"><div class="k">${k}</div><div class="v ${k === "Run" || k === "Commit Git" ? "mono" : ""}">${esc(v ?? "—")}</div></div>`).join("")}
+    </div>
+    ${run.erros.length ? `<p style="color:var(--erro);margin:12px 0 0">Linhas inválidas ignoradas no arquivo: ${run.erros.join(", ")}</p>` : ""}
+  </section>
+
+  ${parada ? `<section class="card" style="border-color:var(--${parada.status === "erro" ? "erro" : "parar"})">
+    <h2>${parada.status === "erro" ? "Execução falhou" : "Workflow interrompido por critério de parada"}</h2>
+    <div><b>${esc(parada.nome || parada.id)}</b>: ${esc(parada.resumo)}</div>
+  </section>` : ""}
+
+  ${pendentes.length ? `<section class="card"><h2>Decisões pendentes (${pendentes.length})</h2>
+    <ul class="pend">${pendentes.map(d => `<li>${esc(d.texto)} <span class="comp" style="color:var(--muted)">— ${esc(d.etapa)}</span></li>`).join("")}</ul></section>` : ""}
+
+  <section>
+    <h2>Etapas</h2>
+    ${etapas.map(e => {
+      const cor = { ok: "--ok", aviso: "--aviso", parar: "--parar", erro: "--erro", stub: "--stub" }[e.status] || "--line";
+      const aberto = e.status === "parar" || e.status === "erro";
+      const temCorpo = e.resumo || e.entradas?.length || Object.keys(e.saidas || {}).length || Object.keys(e.metricas || {}).length || e.decisoes?.length || e.traceback;
+      return `<details class="step" style="--c:var(${cor})" ${aberto ? "open" : ""}>
+        <summary>
+          <span class="ord">${e.ordem}</span>
+          <span><span class="nome">${esc(e.nome || e.id)}</span> ${e.tipo ? `<span class="tipo">${esc(e.tipo)}</span>` : ""}
+            <div class="comp mono">${esc(e.componente || "")}${e.versao ? " · v" + esc(e.versao) : ""}</div></span>
+          <span class="dur">${fmtDur(e.duracao_ms)}</span>
+          <span class="badge s-${esc(e.status)}">${esc(STATUS_LABEL[e.status] || e.status)}</span>
+        </summary>
+        <div class="body">
+          ${!temCorpo ? `<p class="empty">Etapa não executada nesta run.</p>` : ""}
+          ${e.resumo ? `<p class="resumo">${esc(e.resumo)}</p>` : ""}
+          ${e.decisoes?.length ? `<div class="sec"><div class="t">Decisões e achados</div>${e.decisoes.map(d =>
+            `<div class="dec"><span class="dtag d-${esc(d.tipo)}">${esc(TIPO_LABEL[d.tipo] || d.tipo)}</span><span>${esc(d.texto)}</span></div>`).join("")}</div>` : ""}
+          ${Object.keys(e.metricas || {}).length ? `<div class="sec"><div class="t">Métricas</div>${kvTable(e.metricas)}</div>` : ""}
+          ${Object.keys(e.saidas || {}).length ? `<div class="sec"><div class="t">Saídas</div>${kvTable(e.saidas)}</div>` : ""}
+          ${e.entradas?.length ? `<div class="sec"><div class="t">Entradas</div><div class="mono">${e.entradas.map(esc).join(" · ")}</div></div>` : ""}
+          ${e.traceback ? `<div class="sec"><div class="t">Traceback</div><pre>${esc(e.traceback)}</pre></div>` : ""}
+        </div>
+      </details>`;
+    }).join("")}
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Log de eventos</h2>
+    <div class="tabs">${["todos", "etapas", "problemas", "decisões"].map(f => `<button class="tab ${f === filtro ? "on" : ""}" data-f="${f}">${f}</button>`).join("")}</div>
+    <table class="log"><thead><tr><th>hora</th><th>evento</th><th>etapa</th><th>status</th><th>detalhe</th></tr></thead>
+    <tbody>${run.eventos.filter(ev => {
+      if (filtro === "etapas") return ev.evento?.startsWith("etapa");
+      if (filtro === "problemas") return ["aviso", "parar", "erro", "interrompido"].includes(ev.status);
+      if (filtro === "decisões") return (ev.decisoes || []).length > 0;
+      return true;
+    }).map(ev => `<tr>
+        <td class="mono">${esc(ev.ts ? new Date(ev.ts).toLocaleTimeString("pt-BR") : "")}</td>
+        <td class="mono">${esc(ev.evento)}</td>
+        <td>${esc(ev.etapa || "")}</td>
+        <td>${ev.status ? `<span class="badge s-${esc(ev.status)}">${esc(STATUS_LABEL[ev.status] || ev.status)}</span>` : ""}</td>
+        <td>${esc(ev.resumo || ev.nome || ev.pergunta || "")}${(ev.decisoes || []).map(d => `<div class="dec"><span class="dtag d-${esc(d.tipo)}">${esc(TIPO_LABEL[d.tipo] || d.tipo)}</span><span>${esc(d.texto)}</span></div>`).join("")}</td>
+      </tr>`).join("")}</tbody></table>
+  </section>`;
+
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { filtro = b.dataset.f; render(); });
+}
+
+async function lerArquivos(lista) {
+  for (const f of lista) adicionarRun(await f.text(), f.name);
+  render();
+}
+
+document.getElementById("file").onchange = ev => lerArquivos(ev.target.files);
+const drop = document.getElementById("drop");
+["dragenter", "dragover"].forEach(t => document.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => document.addEventListener(t, ev => { ev.preventDefault(); if (t === "drop" || ev.target === drop) drop.classList.remove("over"); }));
+document.addEventListener("drop", ev => { if (ev.dataTransfer?.files?.length) lerArquivos(ev.dataTransfer.files); });
+
+DEMO_LOGS.forEach((t, i) => adicionarRun(t, `demo-${i + 1}`));
+atual = 0;
+render();
+</script>
+</body>
+</html>

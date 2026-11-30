@@ -1,0 +1,32 @@
+[project]
+name = "harness-lab"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "differences>=0.3.0",
+    "duckdb>=2.0.1",
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "pandas>=3.1.1",
+    "pyfixest>=0.70.0",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "statsmodels>=0.15.0",
+]
+
+[project.scripts]
+harness-lab = "harness_lab:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

@@ -1,0 +1,41 @@
+# Contrato da base causal (painel unidade-período para DiD escalonado).
+# Validador: tools/validate_causal_panel.py. Construção: tools/causal_panel.py.
+# Mudou o formato? Suba contract_version e mude validador e construção juntos (docs/decisoes.md).
+nome: causal_panel
+contract_version: "2.0.0"
+versoes_suportadas: ["1.0.0", "2.0.0"]
+granularidade: "unidade (município) x período (mês na 1.0.0; mês ou trimestre na 2.0.0)"
+mudancas:
+  "2.0.0": "período pode ser trimestre (início do trimestre); x_* podem ser móveis (valor do período usa só meses até o fim do período, qa_x_ultimo_mes por linha); nova flag qa_excluido_sem_agencia. A 1.0.0 continua válida para a ficha v1."
+chave: [unit_id, period]
+
+nucleo_obrigatorio:
+  unit_id:   {tipo: string, descricao: "Código IBGE do município (CODMUN_IBGE)"}
+  period:    {tipo: datetime, descricao: "Primeiro dia do mês de referência"}
+  eligible:  {tipo: int, valores: [0, 1], descricao: "1 se pertence à população elegível da ficha"}
+  first_treat: {tipo: datetime, nulo: true, descricao: "Tempo zero (primeiro mês sem a agência); nulo = nunca tratado no período"}
+  treated:   {tipo: int, valores: [0, 1], descricao: "1 a partir de first_treat; absorvente (nunca volta a 0)"}
+  rel_time:  {tipo: int, nulo: true, descricao: "Meses de calendário desde first_treat (negativo antes); nulo se nunca tratado"}
+  contract_version: {tipo: string, descricao: "Versão deste contrato"}
+
+familias:
+  "y_*":  {tipo: float, descricao: "Resultados. y_log_credito, y_log_dep_vista, y_log_poupanca = log(1 + saldo)"}
+  "x_*":  {tipo: float, descricao: "1.0.0: fixas por unidade, só no período de covariáveis. 2.0.0 (covariaveis.tipo = moveis_12m): móveis, o valor do período usa só os 12 meses que terminam nele"}
+  "qa_*": {descricao: "Flags e metadados de qualidade"}
+
+qa_definidos:
+  qa_zero_construcao:  "1 se a linha foi criada porque o município não tinha agência no mês (saldos = 0 por construção)"
+  qa_lacuna_interna:   "1 se o município sumiu e voltou depois (lacuna temporária, não fechamento definitivo)"
+  qa_nao_reporte:      "1 se alguma instituição do município não reportou no mês"
+  qa_fechamento_antes_tratamento: "1 se o município teve fechamento antes do início dos tratamentos elegíveis"
+  qa_x_ultimo_mes:     "último mês usado no cálculo das covariáveis x_* (por linha na 2.0.0)"
+  qa_excluido_sem_agencia: "1 se o município era elegível pela regra de jan/2019 mas foi excluído por ficar sem agência (2.0.0)"
+
+regras_do_gate:
+  - "chave única (unit_id, period)"
+  - "treated absorvente"
+  - "x_* fixas: calculadas até o fim do período de covariáveis e constantes por unidade; x_* móveis: nenhuma linha usa mês posterior ao fim do próprio período"
+  - "toda coorte tem unidades ainda não tratadas"
+  - "todo tratado tem ao menos periodo_pre_minimo meses pré"
+  - "resultado zero só com regra de zero por construção na ficha"
+  - "contract_version presente, igual à da ficha e entre as versões suportadas pelo contrato"

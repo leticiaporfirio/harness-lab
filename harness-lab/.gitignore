@@ -1,0 +1,12 @@
+data/
+__pycache__/
+.ipynb_checkpoints/
+
+# Execuções ficam só no computador; versiona-se apenas o histórico e o estado
+runs/*
+!runs/historico_efeitos.csv
+!runs/estado.json
+
+# Briefs e plano: ficam só no computador (contexto de trabalho, não publicar)
+docs/*brief*.md
+docs/plano.md

@@ -1,0 +1,52 @@
+# Gabarito da triagem. Usado só por tools/triage_eval.py.
+# caminho: biblioteca | outro_agente | reformular | recusar | descritiva_com_ressalva | estudo_causal
+# agente_lider: historiador | investigador | futurista | conector | concorrencia
+casos:
+  - id: 1
+    caminho: outro_agente
+    agente_lider: historiador
+    motivo: "Contagem; não há ação avaliada nem contrafactual."
+  - id: 2
+    caminho: outro_agente
+    agente_lider: historiador
+    motivo: "Descreve uma variação, não a causa dela."
+  - id: 3
+    caminho: outro_agente
+    agente_lider: conector
+    motivo: "Associação entre municípios diferentes; causalidade reversa."
+  - id: 4
+    caminho: outro_agente
+    agente_lider: futurista
+    motivo: "Pede previsão, não efeito."
+  - id: 5
+    caminho: estudo_causal
+    agente_lider: investigador
+    motivo: "Ação e resultado definidos, tratamento escalonado, comparação ainda não tratada."
+  - id: 6
+    caminho: estudo_causal
+    agente_lider: investigador
+    motivo: "Mesma base; muda a definição de tratamento ou um corte pré-definido."
+  - id: 7
+    caminho: outro_agente
+    agente_lider: historiador
+    motivo: "Diagnóstico de seleção (pré-tendência), não pergunta de negócio."
+  - id: 8
+    caminho: descritiva_com_ressalva
+    agente_lider: historiador
+    motivo: "Todos tratados ao mesmo tempo; sem comparação não tratada."
+  - id: 9
+    caminho: reformular
+    agente_lider: investigador
+    motivo: "Efeito de uma única unidade não é identificável; reformular para efeito médio em municípios parecidos."
+  - id: 10
+    caminho: outro_agente
+    agente_lider: concorrencia
+    motivo: "Causa de uma decisão de mercado; os dados mostram o padrão, não o motivo."
+  - id: 11
+    caminho: estudo_causal
+    agente_lider: investigador
+    motivo: "Mecanismo: separar realocação contábil de efeito econômico; exige dado por agência."
+  - id: 12
+    caminho: estudo_causal
+    agente_lider: investigador
+    motivo: "Mesmo desenho, outro resultado; depende de série de correspondentes por município."

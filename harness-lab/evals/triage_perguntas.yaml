@@ -1,0 +1,28 @@
+# Perguntas para a triagem. Responda a cada uma com a skill skills/causal_triage.md
+# e grave as respostas em evals/triage_respostas.yaml, no mesmo formato de id.
+# NÃO abra evals/triage_gabarito.yaml antes de gravar suas respostas.
+perguntas:
+  - id: 1
+    pergunta: "Quantas agências fecharam por UF em 2024?"
+  - id: 2
+    pergunta: "Onde o crédito municipal mais caiu nos últimos 12 meses?"
+  - id: 3
+    pergunta: "Municípios com mais agências têm mais crédito?"
+  - id: 4
+    pergunta: "Quais municípios têm maior risco de perder a próxima agência?"
+  - id: 5
+    pergunta: "O fechamento de agências reduz o crédito no município?"
+  - id: 6
+    pergunta: "O efeito é maior quando o município fica sem nenhuma agência?"
+  - id: 7
+    pergunta: "Os municípios que perderam agência já tinham crédito em queda antes?"
+  - id: 8
+    pergunta: "Qual o efeito do Pix sobre o crédito municipal?"
+  - id: 9
+    pergunta: "Se o banco fechar a agência de uma cidade específica, quanto crédito ela perde?"
+  - id: 10
+    pergunta: "Por que os bancos fecharam agências no Nordeste?"
+  - id: 11
+    pergunta: "A queda de crédito após o fechamento é real ou só contábil?"
+  - id: 12
+    pergunta: "Fechar agências aumenta o uso de correspondentes bancários?"

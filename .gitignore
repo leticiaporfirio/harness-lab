@@ -1,0 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Briefs e plano: ficam só no computador (contexto de trabalho, não publicar)
+/brief_claude_code.md
+/*brief*.md

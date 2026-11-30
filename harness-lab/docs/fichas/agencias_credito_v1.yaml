@@ -1,0 +1,93 @@
+# Ficha da pergunta causal — congelada.
+# Mudar tratamento, janela, comparação ou resultado = nova versão (v2), registrada em
+# docs/decisoes.md, com nova baseline na carta de controle. A execução recorrente nunca muda esta ficha.
+ficha_versao: agencias_credito_v1
+status: congelada
+congelada_em: "2026-11-29"
+aprovada_por_humano: false
+pergunta: "O fechamento de agências reduz o crédito no município?"
+triagem: {fonte: evals/triage_respostas.yaml, id: 5, caminho: estudo_causal, agente_lider: investigador}
+
+dados:
+  fonte: "ESTBAN por agência (BCB)"
+  uf: PE
+  inicio: "2019-01"          # garante 24 meses pré para fechamentos a partir de 2021
+  fim: ultimo                # último mês publicado no momento da execução
+
+decisoes:
+  decisao_que_muda:
+    valor: "Priorizar oferta de crédito digital em municípios que perdem agência (persona ilustrativa)"
+    revisar: true
+  unidade:
+    valor: CODMUN_IBGE
+    descricao: "Município"
+    revisar: true
+  populacao_elegivel:
+    valor: "Municípios com pelo menos 1 agência em jan/2019"
+    mes_referencia: "2019-01"
+    min_agencias: 1
+    revisar: true
+  tratamento:
+    valor: "Perder pelo menos 1 agência (primeiro fechamento a partir de jan/2021)"
+    tipo: T2
+    inicio_tratamentos: "2021-01"
+    revisar: true
+  tempo_zero:
+    valor: "Primeiro mês sem a agência"
+    revisar: true
+  comparacao:
+    valor: not_yet_treated
+    descricao: "Ainda não tratados (inclui nunca tratados)"
+    revisar: true
+  resultado_principal:
+    valor: y_log_credito
+    descricao: "log(1 + crédito, verbete 160)"
+    coluna_origem: credito
+    revisar: true
+  resultados_secundarios:
+    valor: [y_log_dep_vista, y_log_poupanca]
+    descricao: "log(1 + depósitos à vista, verbetes 401 a 419); log(1 + poupança, verbete 420)"
+    colunas_origem: {y_log_dep_vista: dep_vista, y_log_poupanca: poupanca}
+    revisar: true
+  janela:
+    valor: "24 meses antes e até 24 meses depois"
+    meses_antes: 24
+    meses_depois: 24
+    revisar: true
+  periodo_pre_minimo:
+    valor: 12
+    unidade: meses
+    revisar: true
+  estimando:
+    valor: "ATT por coorte e tempo relativo, agregado (Callaway & Sant'Anna)"
+    agregacao: "média dos efeitos por tempo relativo de 0 a meses_depois"
+    covariaveis_na_estimacao: []
+    revisar: true
+  criterio_de_parada:
+    valor: "Pré-tendências conjuntamente diferentes de zero (p < 0,05): nível associacao"
+    alpha: 0.05
+    revisar: true
+  reaberturas:
+    valor: "Usar só o primeiro fechamento"
+    revisar: true
+  zero_por_construcao:
+    valor: "Manter o zero; registrar quantos municípios ficaram sem agência"
+    regra: manter_zero
+    revisar: true
+
+covariaveis:
+  periodo: {inicio: "2019-01", fim: "2020-12"}   # antes de qualquer tratamento elegível
+  lista:
+    x_porte: "log(1 + crédito médio) em 2019–2020"
+    x_tendencia_credito: "inclinação mensal de log(1 + crédito) em 2019–2020"
+    x_n_instituicoes: "número médio de instituições em 2019–2020"
+
+robustez:
+  janela_curta_meses: 12
+  excluir_capitais: true
+
+suficiencia:
+  min_tratados: 10
+  min_coortes: 2
+
+contract_version: "1.0.0"

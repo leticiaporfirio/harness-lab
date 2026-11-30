@@ -1,0 +1,381 @@
+{
+  "run_id": "20261129-214103-88fe5f",
+  "ultimo_mes_dados": "2026-08",
+  "hash_dados": "b098dfd7f14d80f432a4bd7664f5e680e54cd77e37f41397de72f6e8fe5faf92",
+  "nivel": "inconclusivo",
+  "status_carta": "atencao",
+  "ficha_versao": "agencias_credito_v2",
+  "uf": "PE",
+  "inicio": "2019-01",
+  "atualizado_em": "2026-11-30T07:48:22",
+  "arquivos": {
+    "201901": {
+      "tamanho": 2249358,
+      "data_publicacao": "2023-08-10T17:56:25Z"
+    },
+    "201902": {
+      "tamanho": 2257964,
+      "data_publicacao": "2023-08-10T17:56:26Z"
+    },
+    "201903": {
+      "tamanho": 2262500,
+      "data_publicacao": "2023-08-10T17:56:27Z"
+    },
+    "201904": {
+      "tamanho": 2265461,
+      "data_publicacao": "2023-08-10T17:56:27Z"
+    },
+    "201905": {
+      "tamanho": 2261982,
+      "data_publicacao": "2023-08-10T17:56:28Z"
+    },
+    "201906": {
+      "tamanho": 2262228,
+      "data_publicacao": "2023-08-10T17:56:29Z"
+    },
+    "201907": {
+      "tamanho": 2254646,
+      "data_publicacao": "2023-08-10T17:56:29Z"
+    },
+    "201908": {
+      "tamanho": 2228228,
+      "data_publicacao": "2023-08-10T17:56:30Z"
+    },
+    "201909": {
+      "tamanho": 2231861,
+      "data_publicacao": "2023-08-10T17:56:31Z"
+    },
+    "201910": {
+      "tamanho": 2241790,
+      "data_publicacao": "2023-08-10T17:56:32Z"
+    },
+    "201911": {
+      "tamanho": 2238350,
+      "data_publicacao": "2023-08-10T17:56:32Z"
+    },
+    "201912": {
+      "tamanho": 2221295,
+      "data_publicacao": "2023-08-10T17:56:33Z"
+    },
+    "202001": {
+      "tamanho": 2202884,
+      "data_publicacao": "2023-08-10T17:56:33Z"
+    },
+    "202002": {
+      "tamanho": 2214463,
+      "data_publicacao": "2023-08-10T17:56:34Z"
+    },
+    "202003": {
+      "tamanho": 2207009,
+      "data_publicacao": "2023-08-10T17:56:35Z"
+    },
+    "202004": {
+      "tamanho": 2197901,
+      "data_publicacao": "2023-08-10T17:56:35Z"
+    },
+    "202005": {
+      "tamanho": 2202389,
+      "data_publicacao": "2023-08-10T17:56:36Z"
+    },
+    "202006": {
+      "tamanho": 2165029,
+      "data_publicacao": "2023-08-10T17:56:37Z"
+    },
+    "202007": {
+      "tamanho": 2147932,
+      "data_publicacao": "2023-08-10T17:56:38Z"
+    },
+    "202008": {
+      "tamanho": 2158026,
+      "data_publicacao": "2023-08-10T17:56:38Z"
+    },
+    "202009": {
+      "tamanho": 2152852,
+      "data_publicacao": "2023-08-10T17:56:39Z"
+    },
+    "202010": {
+      "tamanho": 2138667,
+      "data_publicacao": "2023-08-10T17:56:40Z"
+    },
+    "202011": {
+      "tamanho": 2129493,
+      "data_publicacao": "2023-08-10T17:56:41Z"
+    },
+    "202012": {
+      "tamanho": 2118489,
+      "data_publicacao": "2023-08-10T17:56:41Z"
+    },
+    "202101": {
+      "tamanho": 2107951,
+      "data_publicacao": "2023-08-10T17:56:42Z"
+    },
+    "202102": {
+      "tamanho": 2115247,
+      "data_publicacao": "2023-08-10T17:56:43Z"
+    },
+    "202103": {
+      "tamanho": 2078090,
+      "data_publicacao": "2023-08-10T17:56:43Z"
+    },
+    "202104": {
+      "tamanho": 2080301,
+      "data_publicacao": "2023-08-10T17:56:44Z"
+    },
+    "202105": {
+      "tamanho": 2062413,
+      "data_publicacao": "2023-08-10T17:56:44Z"
+    },
+    "202106": {
+      "tamanho": 2041413,
+      "data_publicacao": "2023-08-10T17:56:45Z"
+    },
+    "202107": {
+      "tamanho": 2020570,
+      "data_publicacao": "2023-08-10T17:56:46Z"
+    },
+    "202108": {
+      "tamanho": 2026050,
+      "data_publicacao": "2023-08-10T17:56:47Z"
+    },
+    "202109": {
+      "tamanho": 2026417,
+      "data_publicacao": "2023-08-10T17:56:47Z"
+    },
+    "202110": {
+      "tamanho": 2028037,
+      "data_publicacao": "2023-08-10T17:56:48Z"
+    },
+    "202111": {
+      "tamanho": 2027097,
+      "data_publicacao": "2023-08-10T17:56:49Z"
+    },
+    "202112": {
+      "tamanho": 2011098,
+      "data_publicacao": "2023-08-10T17:56:49Z"
+    },
+    "202201": {
+      "tamanho": 1991266,
+      "data_publicacao": "2023-08-10T17:56:50Z"
+    },
+    "202202": {
+      "tamanho": 2000866,
+      "data_publicacao": "2023-08-10T17:56:51Z"
+    },
+    "202203": {
+      "tamanho": 2004319,
+      "data_publicacao": "2023-08-10T17:56:51Z"
+    },
+    "202204": {
+      "tamanho": 2003121,
+      "data_publicacao": "2023-08-10T17:56:52Z"
+    },
+    "202205": {
+      "tamanho": 2003210,
+      "data_publicacao": "2023-08-10T17:56:52Z"
+    },
+    "202206": {
+      "tamanho": 2010503,
+      "data_publicacao": "2023-08-10T17:56:53Z"
+    },
+    "202207": {
+      "tamanho": 1814316,
+      "data_publicacao": "2023-08-10T17:56:54Z"
+    },
+    "202208": {
+      "tamanho": 1815781,
+      "data_publicacao": "2023-08-10T17:56:54Z"
+    },
+    "202209": {
+      "tamanho": 1820912,
+      "data_publicacao": "2023-08-10T17:56:55Z"
+    },
+    "202210": {
+      "tamanho": 1827881,
+      "data_publicacao": "2023-08-10T17:56:55Z"
+    },
+    "202211": {
+      "tamanho": 1823790,
+      "data_publicacao": "2026-11-23T12:41:08Z"
+    },
+    "202212": {
+      "tamanho": 1811041,
+      "data_publicacao": "2026-11-23T12:41:10Z"
+    },
+    "202301": {
+      "tamanho": 5344081,
+      "data_publicacao": "2023-08-07T16:31:03Z"
+    },
+    "202302": {
+      "tamanho": 1804022,
+      "data_publicacao": "2023-10-24T20:59:42Z"
+    },
+    "202303": {
+      "tamanho": 1810310,
+      "data_publicacao": "2023-10-24T20:59:45Z"
+    },
+    "202304": {
+      "tamanho": 1808438,
+      "data_publicacao": "2023-10-24T20:59:47Z"
+    },
+    "202305": {
+      "tamanho": 1804334,
+      "data_publicacao": "2023-10-24T20:59:49Z"
+    },
+    "202306": {
+      "tamanho": 1573236,
+      "data_publicacao": "2023-10-24T20:59:51Z"
+    },
+    "202307": {
+      "tamanho": 1245,
+      "data_publicacao": "2023-10-24T20:59:53Z"
+    },
+    "202308": {
+      "tamanho": 1783345,
+      "data_publicacao": "2023-11-14T14:04:26Z"
+    },
+    "202309": {
+      "tamanho": 1787917,
+      "data_publicacao": "2023-12-01T14:17:45Z"
+    },
+    "202310": {
+      "tamanho": 1791130,
+      "data_publicacao": "2024-01-02T11:03:30Z"
+    },
+    "202311": {
+      "tamanho": 1789238,
+      "data_publicacao": "2024-02-01T11:03:29Z"
+    },
+    "202312": {
+      "tamanho": 1776403,
+      "data_publicacao": "2024-03-01T11:03:38Z"
+    },
+    "202401": {
+      "tamanho": 1761131,
+      "data_publicacao": "2024-04-01T11:03:08Z"
+    },
+    "202402": {
+      "tamanho": 1766608,
+      "data_publicacao": "2024-05-02T11:03:43Z"
+    },
+    "202403": {
+      "tamanho": 1763959,
+      "data_publicacao": "2024-06-03T11:03:17Z"
+    },
+    "202404": {
+      "tamanho": 1761237,
+      "data_publicacao": "2024-07-01T11:03:05Z"
+    },
+    "202405": {
+      "tamanho": 1753204,
+      "data_publicacao": "2024-08-01T11:02:46Z"
+    },
+    "202406": {
+      "tamanho": 1752104,
+      "data_publicacao": "2024-09-02T11:03:37Z"
+    },
+    "202407": {
+      "tamanho": 1722861,
+      "data_publicacao": "2024-10-01T11:03:21Z"
+    },
+    "202408": {
+      "tamanho": 1709733,
+      "data_publicacao": "2024-11-01T11:02:40Z"
+    },
+    "202409": {
+      "tamanho": 1713094,
+      "data_publicacao": "2024-12-02T11:02:28Z"
+    },
+    "202410": {
+      "tamanho": 1715343,
+      "data_publicacao": "2025-01-02T11:02:03Z"
+    },
+    "202411": {
+      "tamanho": 1712476,
+      "data_publicacao": "2025-02-03T11:01:42Z"
+    },
+    "202412": {
+      "tamanho": 1698506,
+      "data_publicacao": "2025-03-05T11:02:04Z"
+    },
+    "202501": {
+      "tamanho": 1448192,
+      "data_publicacao": "2025-06-05T12:23:16Z"
+    },
+    "202502": {
+      "tamanho": 1452012,
+      "data_publicacao": "2025-06-05T12:23:18Z"
+    },
+    "202503": {
+      "tamanho": 1449419,
+      "data_publicacao": "2025-06-05T12:23:19Z"
+    },
+    "202504": {
+      "tamanho": 1630838,
+      "data_publicacao": "2025-07-04T13:42:01Z"
+    },
+    "202505": {
+      "tamanho": 1632888,
+      "data_publicacao": "2025-08-01T18:08:12Z"
+    },
+    "202506": {
+      "tamanho": 1626951,
+      "data_publicacao": "2025-09-17T16:07:14Z"
+    },
+    "202507": {
+      "tamanho": 1588917,
+      "data_publicacao": "2025-10-01T12:57:54Z"
+    },
+    "202508": {
+      "tamanho": 1572534,
+      "data_publicacao": "2025-11-03T17:19:55Z"
+    },
+    "202509": {
+      "tamanho": 1558392,
+      "data_publicacao": "2025-12-02T19:01:18Z"
+    },
+    "202510": {
+      "tamanho": 1531278,
+      "data_publicacao": "2026-04-08T17:35:28Z"
+    },
+    "202511": {
+      "tamanho": 1532026,
+      "data_publicacao": "2026-04-08T17:35:30Z"
+    },
+    "202512": {
+      "tamanho": 1501640,
+      "data_publicacao": "2026-04-08T17:35:34Z"
+    },
+    "202601": {
+      "tamanho": 1465404,
+      "data_publicacao": "2026-06-01T14:04:30Z"
+    },
+    "202602": {
+      "tamanho": 1447493,
+      "data_publicacao": "2026-06-01T14:04:36Z"
+    },
+    "202603": {
+      "tamanho": 1436093,
+      "data_publicacao": "2026-06-01T14:04:41Z"
+    },
+    "202604": {
+      "tamanho": 1448604,
+      "data_publicacao": "2026-09-04T13:42:09Z"
+    },
+    "202605": {
+      "tamanho": 1444449,
+      "data_publicacao": "2026-09-04T13:43:29Z"
+    },
+    "202606": {
+      "tamanho": 1435172,
+      "data_publicacao": "2026-09-04T13:44:48Z"
+    },
+    "202607": {
+      "tamanho": 1417664,
+      "data_publicacao": "2026-11-23T12:41:42Z"
+    },
+    "202608": {
+      "tamanho": 1415553,
+      "data_publicacao": "2026-11-23T12:41:45Z"
+    }
+  }
+}

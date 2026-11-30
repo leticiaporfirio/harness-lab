@@ -1,0 +1,126 @@
+# Respostas da triagem (skills/causal_triage.md) às perguntas de evals/triage_perguntas.yaml.
+# Gravadas antes de abrir o gabarito. Biblioteca vazia no momento da triagem (nenhum estudo concluído).
+respostas:
+  - id: 1
+    pergunta: "Quantas agências fecharam por UF em 2024?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: historiador
+    agentes_apoio: []
+    motivo: "Contagem de eventos passados, não efeito de uma ação."
+    mensagem_ao_solicitante: "Isto é uma pergunta de histórico. O Historiador conta os fechamentos por estado em 2024 a partir dos dados do Banco Central."
+    perguntas_faltantes: []
+
+  - id: 2
+    pergunta: "Onde o crédito municipal mais caiu nos últimos 12 meses?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: historiador
+    agentes_apoio: []
+    motivo: "Ranking descritivo de variação recente, sem ação cujo efeito se queira medir."
+    mensagem_ao_solicitante: "Isto é uma pergunta de histórico. O Historiador lista os municípios com maior queda de crédito nos últimos 12 meses."
+    perguntas_faltantes: []
+
+  - id: 3
+    pergunta: "Municípios com mais agências têm mais crédito?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: conector
+    agentes_apoio: [historiador]
+    motivo: "Pergunta de relação entre duas características dos municípios (associação), não de efeito de uma ação."
+    mensagem_ao_solicitante: "Isto é uma pergunta de relação entre características dos municípios. Mostramos se andam juntas, sem afirmar que uma causa a outra."
+    perguntas_faltantes: []
+
+  - id: 4
+    pergunta: "Quais municípios têm maior risco de perder a próxima agência?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: futurista
+    agentes_apoio: [historiador]
+    motivo: "Pede previsão por município, não efeito de uma ação."
+    mensagem_ao_solicitante: "Isto é uma pergunta de previsão. O Futurista estima quais municípios têm mais chance de perder agência."
+    perguntas_faltantes: []
+
+  - id: 5
+    pergunta: "O fechamento de agências reduz o crédito no município?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: sim, q3_decisao_muda: sim, q4_ha_comparacao: sim}
+    caminho: estudo_causal
+    agente_lider: investigador
+    agentes_apoio: [historiador, conector]
+    motivo: "Efeito de um evento com datas diferentes entre municípios, municípios ainda sem fechamento para comparar e decisão de priorizar crédito digital (persona ilustrativa)."
+    mensagem_ao_solicitante: "Vamos medir quanto o crédito muda nos municípios depois que perdem uma agência, comparando com municípios que ainda não perderam, e acompanhar a cada nova publicação dos dados."
+    perguntas_faltantes: []
+
+  - id: 6
+    pergunta: "O efeito é maior quando o município fica sem nenhuma agência?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: sim, q3_decisao_muda: sim, q4_ha_comparacao: sim}
+    caminho: estudo_causal
+    agente_lider: investigador
+    agentes_apoio: [historiador]
+    motivo: "Diferença de efeito entre perder a última agência e perder uma entre várias; muda onde priorizar o crédito digital e há municípios dos dois tipos."
+    mensagem_ao_solicitante: "Vamos comparar o efeito em municípios que ficaram sem nenhuma agência com o efeito nos que ainda têm alguma. Isso entra como nova versão do estudo de agências."
+    perguntas_faltantes: []
+
+  - id: 7
+    pergunta: "Os municípios que perderam agência já tinham crédito em queda antes?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: historiador
+    agentes_apoio: [investigador]
+    motivo: "Descrição da trajetória do crédito antes do fechamento; não pede efeito de ação."
+    mensagem_ao_solicitante: "Isto é uma pergunta de histórico. Mostramos como o crédito vinha se comportando antes de cada fechamento."
+    perguntas_faltantes: []
+
+  - id: 8
+    pergunta: "Qual o efeito do Pix sobre o crédito municipal?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: sim, q3_decisao_muda: sim, q4_ha_comparacao: nao}
+    caminho: descritiva_com_ressalva
+    agente_lider: historiador
+    agentes_apoio: [investigador]
+    motivo: "O Pix chegou a todos os municípios ao mesmo tempo: não há grupo sem Pix para comparar."
+    mensagem_ao_solicitante: "Mostramos como o crédito evoluiu antes e depois da chegada do Pix, mas os dados não permitem dizer que a mudança foi por causa dele, porque todos os municípios receberam o Pix ao mesmo tempo."
+    perguntas_faltantes: []
+
+  - id: 9
+    pergunta: "Se o banco fechar a agência de uma cidade específica, quanto crédito ela perde?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: nao, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: reformular
+    agente_lider: investigador
+    agentes_apoio: [futurista]
+    motivo: "Cidade, banco e horizonte não informados; o estudo mede efeito médio, não o de uma cidade isolada."
+    mensagem_ao_solicitante: "Para responder, precisamos saber qual cidade, qual banco e em quanto tempo. Podemos dar o efeito médio em cidades parecidas, não um valor exato para uma única cidade."
+    perguntas_faltantes:
+      - "Qual cidade?"
+      - "Qual agência ou banco seria fechado?"
+      - "Em que horizonte (6, 12, 24 meses)?"
+      - "Serve o efeito médio em municípios parecidos, em vez de um valor exato para essa cidade?"
+
+  - id: 10
+    pergunta: "Por que os bancos fecharam agências no Nordeste?"
+    respostas: {q1_efeito_de_acao: nao, q2_bem_definida: nao_avaliada, q3_decisao_muda: nao_avaliada, q4_ha_comparacao: nao_avaliada}
+    caminho: outro_agente
+    agente_lider: concorrencia
+    agentes_apoio: [historiador]
+    motivo: "Pergunta sobre motivos e estratégia de outras instituições, não sobre efeito de uma ação."
+    mensagem_ao_solicitante: "Isto é uma pergunta de mercado. A área de Concorrência analisa a estratégia dos bancos que fecharam agências."
+    perguntas_faltantes: []
+
+  - id: 11
+    pergunta: "A queda de crédito após o fechamento é real ou só contábil?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: sim, q3_decisao_muda: sim, q4_ha_comparacao: sim}
+    caminho: estudo_causal
+    agente_lider: investigador
+    agentes_apoio: [historiador]
+    motivo: "Separa realocação contábil de efeito econômico no mesmo desenho; muda a decisão (se for só contábil, não há crédito perdido a recuperar)."
+    mensagem_ao_solicitante: "Vamos verificar se o crédito que sai do município depois do fechamento some de fato ou só passa a ser registrado em outra agência. Isso muda se vale a pena agir."
+    perguntas_faltantes: []
+
+  - id: 12
+    pergunta: "Fechar agências aumenta o uso de correspondentes bancários?"
+    respostas: {q1_efeito_de_acao: sim, q2_bem_definida: sim, q3_decisao_muda: sim, q4_ha_comparacao: nao}
+    caminho: descritiva_com_ressalva
+    agente_lider: historiador
+    agentes_apoio: [investigador]
+    motivo: "A fonte disponível (ESTBAN) não tem uso de correspondentes; sem esse dado antes e depois não há comparação."
+    mensagem_ao_solicitante: "Com os dados de hoje não conseguimos medir o uso de correspondentes. Podemos mostrar o que aconteceu onde houver dado, sem dizer que foi por causa do fechamento."
+    perguntas_faltantes: []

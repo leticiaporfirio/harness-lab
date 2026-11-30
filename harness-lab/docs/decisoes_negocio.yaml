@@ -1,0 +1,19 @@
+# Registro de decisões de negócio tomadas com base em estudos causais.
+# Schema: data_products/decisoes_negocio.schema.yaml · validador: tools/decisoes.py
+# Uma decisão sem limiar_minimo nunca gera vermelho por A5: fica amarelo ("limiar não definido pelo negócio").
+decisoes:
+  - id: DEC-001
+    decisao: "Priorizar oferta de crédito digital em municípios que perdem agência"
+    persona: ilustrativa
+    tomada_em: null            # data real quando houver
+    dono: "a definir"
+    estudo_base:
+      ficha: agencias_credito_v2
+      baseline: runs/baseline_agencias_credito_v2.json
+    premissa:
+      metrica: y_log_credito
+      efeito_esperado: "da baseline"
+      direcao: negativa        # o fechamento reduz o crédito; a decisão supõe essa queda
+      limiar_minimo: null      # menor efeito que ainda justifica a decisão; definido pelo negócio
+    dado_da_acao: false        # true quando existir medição da própria ação (ex.: holdout)
+    revisar_em: null
